@@ -95,6 +95,38 @@ section {
   box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
 }
 
+/* услуги */
+.services {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.service__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.service__name {
+  font-weight: 600;
+}
+
+.service__price {
+  white-space: nowrap;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.service__note {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 @media (min-width: 600px) {
   .hero {
     padding: 64px 0 48px;

@@ -35,6 +35,19 @@
     document.getElementById("about-text").textContent = site.about;
   }
 
+  function renderServices() {
+    var list = document.getElementById("services-list");
+    (site.services || []).forEach(function (item) {
+      var row = el("li", "service card");
+      var head = el("div", "service__head");
+      head.appendChild(el("span", "service__name", item.name));
+      if (item.price) head.appendChild(el("span", "service__price", item.price));
+      row.appendChild(head);
+      if (item.note) row.appendChild(el("p", "service__note", item.note));
+      list.appendChild(row);
+    });
+  }
+
   function renderContacts() {
     var box = document.getElementById("contacts-list");
     box.appendChild(el("p", null, "Телефон: " + site.phone));
@@ -43,5 +56,6 @@
 
   renderHero();
   renderAbout();
+  renderServices();
   renderContacts();
 })();
