@@ -3,33 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Сергей - ремонт ванных и плитка</title>
+  <title>Мастер</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="hero">
     <div class="wrap">
-      <h1>Сергей</h1>
-      <p class="hero__title">Ремонт ванных и укладка плитки</p>
-      <p class="hero__city">Энск и пригород</p>
-      <div class="hero__buttons">
-        <a class="btn btn--main" href="tel:+7XXXXXXXXXX">Позвонить</a>
-        <a class="btn" href="https://t.me/your_username">Написать в Telegram</a>
-      </div>
+      <h1 id="name"></h1>
+      <p class="hero__title" id="title"></p>
+      <p class="hero__city" id="city"></p>
+      <div class="hero__buttons" id="hero-buttons"></div>
     </div>
   </header>
 
   <main class="wrap">
     <section id="about">
       <h2>Обо мне</h2>
-      <p>Делаю ванные и санузлы под ключ больше 10 лет. Работаю сам, на крупные объекты беру напарника.</p>
+      <p id="about-text"></p>
     </section>
 
     <section id="contacts">
       <h2>Контакты</h2>
-      <p>Телефон: +7 (XXX) XXX-XX-XX</p>
-      <p>Работаю: Пн-Сб, 9:00-20:00</p>
+      <div id="contacts-list"></div>
     </section>
   </main>
+
+  <script src="config.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
