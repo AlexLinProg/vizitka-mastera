@@ -48,6 +48,20 @@
     });
   }
 
+  function renderWorks() {
+    var grid = document.getElementById("works-grid");
+    (site.works || []).forEach(function (work) {
+      var fig = el("figure", "work");
+      var img = el("img");
+      img.src = work.img;
+      img.alt = work.caption || "Фото работы";
+      img.loading = "lazy";
+      fig.appendChild(img);
+      if (work.caption) fig.appendChild(el("figcaption", null, work.caption));
+      grid.appendChild(fig);
+    });
+  }
+
   function renderContacts() {
     var box = document.getElementById("contacts-list");
     box.appendChild(el("p", null, "Телефон: " + site.phone));
@@ -57,5 +71,6 @@
   renderHero();
   renderAbout();
   renderServices();
+  renderWorks();
   renderContacts();
 })();

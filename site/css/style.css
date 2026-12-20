@@ -127,6 +127,32 @@ section {
   font-size: 14px;
 }
 
+/* галерея */
+.works {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.work {
+  margin: 0;
+}
+
+.work img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #ddd;
+}
+
+.work figcaption {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
 @media (min-width: 600px) {
   .hero {
     padding: 64px 0 48px;
@@ -134,5 +160,9 @@ section {
 
   .hero h1 {
     font-size: 40px;
+  }
+
+  .works {
+    grid-template-columns: repeat(3, 1fr);
   }
 }

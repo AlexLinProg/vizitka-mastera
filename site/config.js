@@ -16,6 +16,16 @@ window.SITE = {
     { name: "Замер и смета", price: "бесплатно", note: "При заказе работ" }
   ],
 
+  // фото работ: файлы кладутся в папку img/works, подпись можно оставить пустой
+  works: [
+    { img: "img/works/work-1.svg", caption: "Ванная 5 м², светлая плитка 30x60" },
+    { img: "img/works/work-2.svg", caption: "Фартук на кухне, кабанчик" },
+    { img: "img/works/work-3.svg", caption: "Санузел под ключ, крупный формат" },
+    { img: "img/works/work-4.svg", caption: "Пол в коридоре, ёлочка" },
+    { img: "img/works/work-5.svg", caption: "Душевая без поддона" },
+    { img: "img/works/work-6.svg", caption: "Тёмный керамогранит в санузле" }
+  ],
+
   // контакты
   phone: "+7 (XXX) XXX-XX-XX",
   telegram: "your_username", // ник без @
