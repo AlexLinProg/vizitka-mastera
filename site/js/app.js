@@ -26,9 +26,22 @@
 
     if (site.telegram) {
       var tg = el("a", "btn", "Написать в Telegram");
-      tg.href = "https://t.me/" + site.telegram;
+      tg.href = telegramHref();
       buttons.appendChild(tg);
     }
+    if (site.whatsapp) {
+      var wa = el("a", "btn", "WhatsApp");
+      wa.href = whatsappHref();
+      buttons.appendChild(wa);
+    }
+  }
+
+  function telegramHref() {
+    return "https://t.me/" + String(site.telegram).replace(/^@/, "");
+  }
+
+  function whatsappHref() {
+    return "https://wa.me/" + String(site.whatsapp).replace(/\D/g, "");
   }
 
   function renderAbout() {
@@ -172,8 +185,20 @@
 
   function renderContacts() {
     var box = document.getElementById("contacts-list");
-    box.appendChild(el("p", null, "Телефон: " + site.phone));
+    var phone = el("p", null, "Телефон: ");
+    var link = el("a", null, site.phone);
+    link.href = phoneHref(site.phone);
+    phone.appendChild(link);
+    box.appendChild(phone);
+    if (site.telegram) {
+      var tg = el("p", null, "Telegram: ");
+      var tgLink = el("a", null, "@" + String(site.telegram).replace(/^@/, ""));
+      tgLink.href = telegramHref();
+      tg.appendChild(tgLink);
+      box.appendChild(tg);
+    }
     if (site.hours) box.appendChild(el("p", null, "Работаю: " + site.hours));
+    if (site.area) box.appendChild(el("p", null, "Выезжаю: " + site.area));
   }
 
   renderHero();

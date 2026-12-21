@@ -29,7 +29,9 @@ window.SITE = {
   // контакты
   phone: "+7 (XXX) XXX-XX-XX",
   telegram: "your_username", // ник без @
+  whatsapp: "7XXXXXXXXXX", // номер с кодом страны, только цифры. Пусто - кнопки не будет
   hours: "Пн-Сб, 9:00-20:00",
+  area: "Энск и пригород до 30 км",
 
   // бот для отзывов (ник без @), см. README
   reviewsBot: "your_reviews_bot"
