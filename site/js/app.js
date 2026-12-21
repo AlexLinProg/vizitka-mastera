@@ -58,9 +58,29 @@
       img.loading = "lazy";
       fig.appendChild(img);
       if (work.caption) fig.appendChild(el("figcaption", null, work.caption));
+      fig.addEventListener("click", function () { openPhoto(work); });
       grid.appendChild(fig);
     });
   }
+
+  // просмотр фото на весь экран
+  var lightbox = document.getElementById("lightbox");
+
+  function openPhoto(work) {
+    document.getElementById("lightbox-img").src = work.img;
+    document.getElementById("lightbox-img").alt = work.caption || "";
+    document.getElementById("lightbox-caption").textContent = work.caption || "";
+    lightbox.hidden = false;
+  }
+
+  function closePhoto() {
+    lightbox.hidden = true;
+  }
+
+  lightbox.addEventListener("click", closePhoto);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closePhoto();
+  });
 
   function renderContacts() {
     var box = document.getElementById("contacts-list");
