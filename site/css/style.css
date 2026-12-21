@@ -94,6 +94,12 @@ section {
   margin-top: 12px;
 }
 
+.btn--accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
 .btn[hidden] {
   display: none;
 }
@@ -236,6 +242,15 @@ section {
 .summary__avg {
   font-size: 28px;
   font-weight: 700;
+}
+
+.review-cta {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.review-cta p {
+  margin: 0 0 12px;
 }
 
 .muted {

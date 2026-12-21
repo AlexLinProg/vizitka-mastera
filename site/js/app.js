@@ -132,7 +132,7 @@
     var more = document.getElementById("reviews-more");
     box.innerHTML = "";
     if (!list.length) {
-      box.appendChild(el("p", "muted", "Отзывов пока нет."));
+      box.appendChild(el("p", "muted", "Отзывов пока нет, ваш может быть первым."));
       return;
     }
     renderSummary(list);
@@ -145,6 +145,15 @@
     }
     more.addEventListener("click", showNext);
     showNext();
+  }
+
+  function renderReviewButton() {
+    var link = document.getElementById("review-link");
+    if (!site.reviewsBot) {
+      link.hidden = true;
+      return;
+    }
+    link.href = "https://t.me/" + site.reviewsBot + "?start=review";
   }
 
   function loadReviews() {
@@ -172,5 +181,6 @@
   renderServices();
   renderWorks();
   renderContacts();
+  renderReviewButton();
   loadReviews();
 })();

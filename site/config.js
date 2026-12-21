@@ -29,5 +29,8 @@ window.SITE = {
   // контакты
   phone: "+7 (XXX) XXX-XX-XX",
   telegram: "your_username", // ник без @
-  hours: "Пн-Сб, 9:00-20:00"
+  hours: "Пн-Сб, 9:00-20:00",
+
+  // бот для отзывов (ник без @), см. README
+  reviewsBot: "your_reviews_bot"
 };
