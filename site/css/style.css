@@ -185,6 +185,41 @@ section {
   margin-top: 4px;
 }
 
+/* отзывы */
+.reviews {
+  display: grid;
+  gap: 10px;
+}
+
+.review__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.review__name {
+  font-weight: 600;
+}
+
+.review__stars {
+  color: #e0a100;
+  letter-spacing: 1px;
+}
+
+.review__text {
+  margin: 6px 0;
+  white-space: pre-line;
+}
+
+.review__date {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.muted {
+  color: var(--muted);
+}
+
 @media (min-width: 600px) {
   .hero {
     padding: 64px 0 48px;

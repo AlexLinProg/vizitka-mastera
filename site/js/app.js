@@ -82,6 +82,55 @@
     if (e.key === "Escape") closePhoto();
   });
 
+  var MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля",
+    "августа", "сентября", "октября", "ноября", "декабря"];
+
+  function formatDate(iso) {
+    var parts = String(iso || "").split("-");
+    if (parts.length < 3) return "";
+    return Number(parts[2]) + " " + MONTHS[Number(parts[1]) - 1] + " " + parts[0];
+  }
+
+  function stars(rating) {
+    var n = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+    return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n);
+  }
+
+  function reviewCard(r) {
+    var card = el("article", "review card");
+    var head = el("div", "review__head");
+    head.appendChild(el("span", "review__name", r.name || "Клиент"));
+    head.appendChild(el("span", "review__stars", stars(r.rating)));
+    card.appendChild(head);
+    card.appendChild(el("p", "review__text", r.text));
+    if (r.date) card.appendChild(el("div", "review__date", formatDate(r.date)));
+    return card;
+  }
+
+  function renderReviews(list) {
+    var box = document.getElementById("reviews-list");
+    box.innerHTML = "";
+    if (!list.length) {
+      box.appendChild(el("p", "muted", "Отзывов пока нет."));
+      return;
+    }
+    list.forEach(function (r) { box.appendChild(reviewCard(r)); });
+  }
+
+  function loadReviews() {
+    fetch("reviews.json", { cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("reviews.json: " + res.status);
+        return res.json();
+      })
+      .then(function (data) { renderReviews(data.reviews || []); })
+      .catch(function () {
+        var box = document.getElementById("reviews-list");
+        box.innerHTML = "";
+        box.appendChild(el("p", "muted", "Не получилось загрузить отзывы, попробуйте обновить страницу."));
+      });
+  }
+
   function renderContacts() {
     var box = document.getElementById("contacts-list");
     box.appendChild(el("p", null, "Телефон: " + site.phone));
@@ -93,4 +142,5 @@
   renderServices();
   renderWorks();
   renderContacts();
+  loadReviews();
 })();
