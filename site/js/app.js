@@ -107,14 +107,44 @@
     return card;
   }
 
+  var REVIEWS_PAGE = 5;
+
+  function renderSummary(list) {
+    var box = document.getElementById("reviews-summary");
+    if (!list.length) return;
+    var sum = list.reduce(function (acc, r) { return acc + (Number(r.rating) || 0); }, 0);
+    var avg = (sum / list.length).toFixed(1).replace(".", ",");
+    box.appendChild(el("span", "summary__avg", avg));
+    box.appendChild(el("span", "review__stars", stars(sum / list.length)));
+    box.appendChild(el("span", "muted", plural(list.length, "отзыв", "отзыва", "отзывов")));
+  }
+
+  function plural(n, one, few, many) {
+    var m10 = n % 10, m100 = n % 100;
+    var word = many;
+    if (m10 === 1 && m100 !== 11) word = one;
+    else if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) word = few;
+    return n + " " + word;
+  }
+
   function renderReviews(list) {
     var box = document.getElementById("reviews-list");
+    var more = document.getElementById("reviews-more");
     box.innerHTML = "";
     if (!list.length) {
       box.appendChild(el("p", "muted", "Отзывов пока нет."));
       return;
     }
-    list.forEach(function (r) { box.appendChild(reviewCard(r)); });
+    renderSummary(list);
+
+    var shown = 0;
+    function showNext() {
+      list.slice(shown, shown + REVIEWS_PAGE).forEach(function (r) { box.appendChild(reviewCard(r)); });
+      shown += REVIEWS_PAGE;
+      more.hidden = shown >= list.length;
+    }
+    more.addEventListener("click", showNext);
+    showNext();
   }
 
   function loadReviews() {

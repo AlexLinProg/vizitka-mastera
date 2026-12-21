@@ -88,6 +88,16 @@ section {
   color: var(--accent);
 }
 
+.btn--light {
+  border-color: var(--accent);
+  color: var(--accent);
+  margin-top: 12px;
+}
+
+.btn[hidden] {
+  display: none;
+}
+
 .card {
   background: var(--card);
   border-radius: var(--radius);
@@ -214,6 +224,18 @@ section {
 .review__date {
   font-size: 13px;
   color: var(--muted);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.summary__avg {
+  font-size: 28px;
+  font-weight: 700;
 }
 
 .muted {
