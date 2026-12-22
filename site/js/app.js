@@ -44,6 +44,24 @@
     return "https://wa.me/" + String(site.whatsapp).replace(/\D/g, "");
   }
 
+  // панель снизу экрана на телефоне, чтобы позвонить можно было из любого места страницы
+  function renderBottomBar() {
+    var bar = document.getElementById("bottom-bar");
+    var call = el("a", "bar__btn bar__btn--main", "Позвонить");
+    call.href = phoneHref(site.phone);
+    bar.appendChild(call);
+    if (site.telegram) {
+      var tg = el("a", "bar__btn", "Telegram");
+      tg.href = telegramHref();
+      bar.appendChild(tg);
+    }
+    if (site.whatsapp) {
+      var wa = el("a", "bar__btn", "WhatsApp");
+      wa.href = whatsappHref();
+      bar.appendChild(wa);
+    }
+  }
+
   function renderAbout() {
     document.getElementById("about-text").textContent = site.about;
   }
@@ -202,6 +220,7 @@
   }
 
   renderHero();
+  renderBottomBar();
   renderAbout();
   renderServices();
   renderWorks();
