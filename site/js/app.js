@@ -19,6 +19,8 @@
 
   function renderHero() {
     document.title = site.name + " - " + site.title;
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", site.title + ", " + site.city + ". " + (site.about || ""));
     document.getElementById("name").textContent = site.name;
     document.getElementById("title").textContent = site.title;
     document.getElementById("city").textContent = site.city;
@@ -205,6 +207,11 @@
       });
   }
 
+  function renderFooter() {
+    var year = new Date().getFullYear();
+    document.getElementById("footer-text").textContent = "© " + year + " " + site.name + ", " + site.city;
+  }
+
   function renderContacts() {
     var box = document.getElementById("contacts-list");
     var phone = el("p", null, "Телефон: ");
@@ -230,6 +237,7 @@
   renderServices();
   renderWorks();
   renderContacts();
+  renderFooter();
   renderReviewButton();
   loadReviews();
 })();
