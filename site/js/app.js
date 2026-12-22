@@ -13,6 +13,10 @@
     return "tel:" + String(phone || "").replace(/[^\d+]/g, "");
   }
 
+  function applyColor() {
+    if (site.color) document.documentElement.style.setProperty("--accent", site.color);
+  }
+
   function renderHero() {
     document.title = site.name + " - " + site.title;
     document.getElementById("name").textContent = site.name;
@@ -219,6 +223,7 @@
     if (site.area) box.appendChild(el("p", null, "Выезжаю: " + site.area));
   }
 
+  applyColor();
   renderHero();
   renderBottomBar();
   renderAbout();
