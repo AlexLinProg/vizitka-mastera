@@ -69,11 +69,19 @@
   }
 
   function renderAbout() {
+    if (!site.about) {
+      document.getElementById("about").hidden = true;
+      return;
+    }
     document.getElementById("about-text").textContent = site.about;
   }
 
   function renderServices() {
     var list = document.getElementById("services-list");
+    if (!(site.services || []).length) {
+      document.getElementById("services").hidden = true;
+      return;
+    }
     (site.services || []).forEach(function (item) {
       var row = el("li", "service card");
       var head = el("div", "service__head");
@@ -87,6 +95,10 @@
 
   function renderWorks() {
     var grid = document.getElementById("works-grid");
+    if (!(site.works || []).length) {
+      document.getElementById("works").hidden = true;
+      return;
+    }
     (site.works || []).forEach(function (work) {
       var fig = el("figure", "work");
       var img = el("img");
