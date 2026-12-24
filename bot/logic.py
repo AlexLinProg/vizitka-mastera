@@ -1,3 +1,10 @@
+from tg import button
+
+
+def rating_keyboard(review_id):
+    return [[button(str(n) + " ★", f"rate:{review_id}:{n}") for n in range(1, 6)]]
+
+
 class ReviewBot:
     """Вся логика бота: получает апдейт от телеграма и решает, что ответить."""
 
@@ -9,6 +16,8 @@ class ReviewBot:
         msg = update.get("message")
         if msg and msg.get("chat", {}).get("type") == "private":
             self.on_message(msg)
+        elif update.get("callback_query"):
+            self.on_callback(update["callback_query"])
 
     def on_message(self, msg):
         chat_id = msg["chat"]["id"]
@@ -29,14 +38,29 @@ class ReviewBot:
 
         if draft["step"] == "name":
             self.store.update(draft["id"], name=text, step="rating")
-            self.api.send(chat_id, "Спасибо! Оцените работу от 1 до 5.")
+            self.api.send(chat_id, "Спасибо! Оцените работу от 1 до 5.", rating_keyboard(draft["id"]))
         elif draft["step"] == "rating":
-            if text not in ("1", "2", "3", "4", "5"):
-                self.api.send(chat_id, "Напишите цифру от 1 до 5.")
-                return
-            self.store.update(draft["id"], rating=int(text), step="text")
-            self.api.send(chat_id, "Теперь пара слов о работе: что делали, как всё прошло.")
+            self.api.send(chat_id, "Выберите оценку кнопкой под сообщением.", rating_keyboard(draft["id"]))
         elif draft["step"] == "text":
             self.store.update(draft["id"], text=text)
             self.store.submit(draft["id"])
             self.api.send(chat_id, "Спасибо за отзыв! Он появится на сайте после проверки.")
+
+    def on_callback(self, cb):
+        data = cb.get("data") or ""
+        user_id = cb["from"]["id"]
+        chat_id = cb.get("message", {}).get("chat", {}).get("id", user_id)
+
+        if data.startswith("rate:"):
+            _, review_id, rating = data.split(":")
+            draft = self.store.draft_for(user_id)
+            if not draft or draft["id"] != int(review_id) or draft["step"] != "rating":
+                self.api.answer(cb["id"], "Эта анкета уже неактуальна, нажмите /start")
+                return
+            self.store.update(draft["id"], rating=int(rating), step="text")
+            self.api.answer(cb["id"])
+            self.api.edit(chat_id, cb["message"]["message_id"], "Ваша оценка: " + "★" * int(rating))
+            self.api.send(chat_id, "Теперь пара слов о работе: что делали, как всё прошло.")
+            return
+
+        self.api.answer(cb["id"])

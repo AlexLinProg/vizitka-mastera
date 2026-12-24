@@ -36,5 +36,18 @@ class Api:
         return self.call("getUpdates", offset=offset, timeout=timeout,
                          allowed_updates=["message", "callback_query"])
 
-    def send(self, chat_id, text):
-        return self.call("sendMessage", chat_id=chat_id, text=text)
+    def send(self, chat_id, text, keyboard=None):
+        markup = {"inline_keyboard": keyboard} if keyboard else None
+        return self.call("sendMessage", chat_id=chat_id, text=text, reply_markup=markup)
+
+    def edit(self, chat_id, message_id, text, keyboard=None):
+        markup = {"inline_keyboard": keyboard} if keyboard else None
+        return self.call("editMessageText", chat_id=chat_id, message_id=message_id,
+                         text=text, reply_markup=markup)
+
+    def answer(self, callback_id, text=None):
+        return self.call("answerCallbackQuery", callback_query_id=callback_id, text=text)
+
+
+def button(text, data):
+    return {"text": text, "callback_data": data}
