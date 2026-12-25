@@ -51,6 +51,18 @@ class ReviewBot:
         user_id = user.get("id", chat_id)
         text = (msg.get("text") or "").strip()
 
+        if text == "/myid":
+            # нужно мастеру при настройке: этот номер пишется в ADMIN_ID
+            self.api.send(chat_id, f"Ваш id: {user_id}")
+            return
+
+        if text == "/cancel":
+            if self.store.drop_draft(user_id):
+                self.api.send(chat_id, "Хорошо, отзыв отменён. Если передумаете, нажмите /start")
+            else:
+                self.api.send(chat_id, "Отменять нечего)")
+            return
+
         if text.startswith("/start"):
             if self.store.pending_for(user_id):
                 self.api.send(chat_id, "Ваш прошлый отзыв ещё у мастера на проверке. "
@@ -58,7 +70,8 @@ class ReviewBot:
                 return
             self.store.start_draft(user_id, user.get("username"))
             self.api.send(chat_id, "Здравствуйте! Тут можно оставить отзыв о работе мастера.\n\n"
-                                   "Как вас зовут? Это имя будет видно на сайте.")
+                                   "Как вас зовут? Это имя будет видно на сайте.\n"
+                                   "Передумали - нажмите /cancel")
             return
 
         draft = self.store.draft_for(user_id)
