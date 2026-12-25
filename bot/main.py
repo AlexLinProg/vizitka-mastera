@@ -1,7 +1,9 @@
 import os
 import time
+from pathlib import Path
 
 from logic import ReviewBot
+from publish import LocalPublisher
 from storage import Storage
 from tg import Api
 
@@ -10,7 +12,9 @@ def main():
     api = Api(os.environ["BOT_TOKEN"])
     store = Storage("reviews.db")
     admins = [int(x) for x in os.environ.get("ADMIN_ID", "").split(",") if x.strip()]
-    bot = ReviewBot(api, store, admins)
+    root = Path(__file__).resolve().parent.parent
+    site_json = LocalPublisher(root / "site" / "reviews.json")
+    bot = ReviewBot(api, store, admins, [site_json])
     me = api.call("getMe")
     print("бот запущен:", "@" + me["username"])
 

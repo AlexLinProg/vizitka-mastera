@@ -1,3 +1,4 @@
+from publish import build_payload
 from tg import button
 
 
@@ -22,10 +23,16 @@ def review_card(review):
 class ReviewBot:
     """Вся логика бота: получает апдейт от телеграма и решает, что ответить."""
 
-    def __init__(self, api, store, admin_ids):
+    def __init__(self, api, store, admin_ids, publishers=()):
         self.api = api
         self.store = store
         self.admin_ids = list(admin_ids)
+        self.publishers = list(publishers)
+
+    def publish(self):
+        payload = build_payload(self.store)
+        for pub in self.publishers:
+            pub.publish(payload)
 
     def handle(self, update):
         msg = update.get("message")
@@ -113,4 +120,5 @@ class ReviewBot:
             self.api.edit(card["chat_id"], card["message_id"], review_card(review) + "\n\n" + mark)
 
         if action == "ok":
+            self.publish()
             self.api.send(review["user_id"], "Ваш отзыв опубликован на сайте. Спасибо!")
