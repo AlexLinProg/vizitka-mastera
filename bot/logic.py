@@ -1,6 +1,10 @@
 from publish import build_payload
 from tg import button
 
+NAME_MAX = 40
+TEXT_MIN = 10
+TEXT_MAX = 1000
+
 
 def rating_keyboard(review_id):
     return [[button(str(n) + " ★", f"rate:{review_id}:{n}") for n in range(1, 6)]]
@@ -48,6 +52,10 @@ class ReviewBot:
         text = (msg.get("text") or "").strip()
 
         if text.startswith("/start"):
+            if self.store.pending_for(user_id):
+                self.api.send(chat_id, "Ваш прошлый отзыв ещё у мастера на проверке. "
+                                       "Как только он его посмотрит, можно будет оставить новый.")
+                return
             self.store.start_draft(user_id, user.get("username"))
             self.api.send(chat_id, "Здравствуйте! Тут можно оставить отзыв о работе мастера.\n\n"
                                    "Как вас зовут? Это имя будет видно на сайте.")
@@ -58,12 +66,25 @@ class ReviewBot:
             self.api.send(chat_id, "Чтобы оставить отзыв, нажмите /start")
             return
 
+        if not text:
+            self.api.send(chat_id, "Пока что принимаю только текст, напишите словами)")
+            return
+
         if draft["step"] == "name":
+            if len(text) > NAME_MAX:
+                self.api.send(chat_id, f"Слишком длинно, напишите имя покороче (до {NAME_MAX} символов).")
+                return
             self.store.update(draft["id"], name=text, step="rating")
             self.api.send(chat_id, "Спасибо! Оцените работу от 1 до 5.", rating_keyboard(draft["id"]))
         elif draft["step"] == "rating":
             self.api.send(chat_id, "Выберите оценку кнопкой под сообщением.", rating_keyboard(draft["id"]))
         elif draft["step"] == "text":
+            if len(text) < TEXT_MIN:
+                self.api.send(chat_id, "Напишите чуть подробнее, хотя бы пару предложений.")
+                return
+            if len(text) > TEXT_MAX:
+                self.api.send(chat_id, f"Получилось очень длинно, сократите до {TEXT_MAX} символов, пожалуйста.")
+                return
             self.store.update(draft["id"], text=text)
             review = self.store.submit(draft["id"])
             self.api.send(chat_id, "Спасибо за отзыв! Он появится на сайте после проверки.")
