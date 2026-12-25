@@ -84,4 +84,33 @@ class ReviewBot:
             self.api.send(chat_id, "Теперь пара слов о работе: что делали, как всё прошло.")
             return
 
+        if data.startswith(("ok:", "no:")):
+            self.on_decision(cb, data)
+            return
+
         self.api.answer(cb["id"])
+
+    def on_decision(self, cb, data):
+        if cb["from"]["id"] not in self.admin_ids:
+            self.api.answer(cb["id"], "Это может сделать только мастер")
+            return
+        action, review_id = data.split(":")
+        review = self.store.get(int(review_id))
+        if not review or review["status"] != "pending":
+            self.api.answer(cb["id"], "По этому отзыву уже решено")
+            return
+
+        if action == "ok":
+            review = self.store.set_status(review["id"], "approved")
+            mark = "✅ Опубликован"
+        else:
+            review = self.store.set_status(review["id"], "rejected")
+            mark = "❌ Отклонён"
+        self.api.answer(cb["id"], mark)
+
+        # карточка могла уйти нескольким мастерам, правим у всех
+        for card in self.store.cards(review["id"]):
+            self.api.edit(card["chat_id"], card["message_id"], review_card(review) + "\n\n" + mark)
+
+        if action == "ok":
+            self.api.send(review["user_id"], "Ваш отзыв опубликован на сайте. Спасибо!")
