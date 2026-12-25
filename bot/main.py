@@ -9,7 +9,8 @@ from tg import Api
 def main():
     api = Api(os.environ["BOT_TOKEN"])
     store = Storage("reviews.db")
-    bot = ReviewBot(api, store)
+    admins = [int(x) for x in os.environ.get("ADMIN_ID", "").split(",") if x.strip()]
+    bot = ReviewBot(api, store, admins)
     me = api.call("getMe")
     print("бот запущен:", "@" + me["username"])
 

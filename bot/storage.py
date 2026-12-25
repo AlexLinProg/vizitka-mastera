@@ -20,6 +20,13 @@ CREATE TABLE IF NOT EXISTS reviews (
 );
 CREATE INDEX IF NOT EXISTS reviews_user ON reviews (user_id, status);
 
+-- карточки отзыва у мастеров, чтобы потом поправить их у всех сразу
+CREATE TABLE IF NOT EXISTS cards (
+    review_id INTEGER NOT NULL,
+    chat_id INTEGER NOT NULL,
+    message_id INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS meta (
     key TEXT PRIMARY KEY,
     value TEXT
@@ -96,6 +103,14 @@ class Storage:
 
     def by_status(self, status):
         return self._all("SELECT * FROM reviews WHERE status = ? ORDER BY id DESC", status)
+
+    def add_card(self, review_id, chat_id, message_id):
+        self.db.execute("INSERT INTO cards (review_id, chat_id, message_id) VALUES (?, ?, ?)",
+                        (review_id, chat_id, message_id))
+        self.db.commit()
+
+    def cards(self, review_id):
+        return self._all("SELECT chat_id, message_id FROM cards WHERE review_id = ?", review_id)
 
     def get_meta(self, key, default=None):
         row = self._one("SELECT value FROM meta WHERE key = ?", key)

@@ -5,12 +5,27 @@ def rating_keyboard(review_id):
     return [[button(str(n) + " ★", f"rate:{review_id}:{n}") for n in range(1, 6)]]
 
 
+def moderation_keyboard(review_id):
+    return [[button("✅ Опубликовать", f"ok:{review_id}"), button("❌ Отклонить", f"no:{review_id}")]]
+
+
+def review_card(review):
+    who = review["name"]
+    if review.get("username"):
+        who += f" (@{review['username']})"
+    return (f"Новый отзыв #{review['id']}\n"
+            f"От: {who}\n"
+            f"Оценка: {'★' * (review['rating'] or 0)}\n\n"
+            f"{review['text']}")
+
+
 class ReviewBot:
     """Вся логика бота: получает апдейт от телеграма и решает, что ответить."""
 
-    def __init__(self, api, store):
+    def __init__(self, api, store, admin_ids):
         self.api = api
         self.store = store
+        self.admin_ids = list(admin_ids)
 
     def handle(self, update):
         msg = update.get("message")
@@ -43,8 +58,14 @@ class ReviewBot:
             self.api.send(chat_id, "Выберите оценку кнопкой под сообщением.", rating_keyboard(draft["id"]))
         elif draft["step"] == "text":
             self.store.update(draft["id"], text=text)
-            self.store.submit(draft["id"])
+            review = self.store.submit(draft["id"])
             self.api.send(chat_id, "Спасибо за отзыв! Он появится на сайте после проверки.")
+            self.notify_admins(review)
+
+    def notify_admins(self, review):
+        for admin_id in self.admin_ids:
+            sent = self.api.send(admin_id, review_card(review), moderation_keyboard(review["id"]))
+            self.store.add_card(review["id"], admin_id, sent["message_id"])
 
     def on_callback(self, cb):
         data = cb.get("data") or ""
