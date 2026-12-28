@@ -101,6 +101,11 @@ class Storage:
         self.db.commit()
         return self.get(review_id)
 
+    def submitted_since(self, user_id, since):
+        row = self._one("SELECT COUNT(*) AS n FROM reviews WHERE user_id = ? AND submitted_at >= ?",
+                        user_id, since)
+        return row["n"]
+
     def by_status(self, status):
         return self._all("SELECT * FROM reviews WHERE status = ? ORDER BY id DESC", status)
 

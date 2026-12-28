@@ -1,9 +1,22 @@
+from datetime import datetime, timedelta, timezone
+
 from publish import build_payload
 from tg import button
 
 NAME_MAX = 40
 TEXT_MIN = 10
 TEXT_MAX = 1000
+PER_DAY = 3  # сколько отзывов один человек может отправить за сутки
+
+ADMIN_HELP = """Вы мастер в этом боте. Что можно:
+
+/pending - отзывы, которые ждут проверки
+/list - что сейчас на сайте
+/hide 12 - убрать отзыв №12 с сайта
+/show 12 - вернуть его обратно
+/myid - ваш id
+
+Новые отзывы приходят сюда сами, с кнопками. Чтобы проверить, как бот выглядит для клиента, нажмите /start review"""
 
 
 def rating_keyboard(review_id):
@@ -22,6 +35,11 @@ def review_card(review):
             f"От: {who}\n"
             f"Оценка: {'★' * (review['rating'] or 0)}\n\n"
             f"{review['text']}")
+
+
+def short(text, limit=60):
+    text = " ".join(text.split())
+    return text if len(text) <= limit else text[:limit].rstrip() + "..."
 
 
 class ReviewBot:
@@ -63,10 +81,17 @@ class ReviewBot:
                 self.api.send(chat_id, "Отменять нечего)")
             return
 
+        if user_id in self.admin_ids and self.on_admin_command(chat_id, text):
+            return
+
         if text.startswith("/start"):
             if self.store.pending_for(user_id):
                 self.api.send(chat_id, "Ваш прошлый отзыв ещё у мастера на проверке. "
                                        "Как только он его посмотрит, можно будет оставить новый.")
+                return
+            day_ago = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(timespec="seconds")
+            if self.store.submitted_since(user_id, day_ago) >= PER_DAY:
+                self.api.send(chat_id, "Вы уже оставили несколько отзывов сегодня. Попробуйте завтра)")
                 return
             self.store.start_draft(user_id, user.get("username"))
             self.api.send(chat_id, "Здравствуйте! Тут можно оставить отзыв о работе мастера.\n\n"
@@ -102,6 +127,46 @@ class ReviewBot:
             review = self.store.submit(draft["id"])
             self.api.send(chat_id, "Спасибо за отзыв! Он появится на сайте после проверки.")
             self.notify_admins(review)
+
+    def on_admin_command(self, chat_id, text):
+        """Команды мастера. Возвращает False, если это не команда мастера."""
+        cmd, _, arg = text.partition(" ")
+        if cmd in ("/start", "/help") and arg != "review":
+            self.api.send(chat_id, ADMIN_HELP)
+        elif cmd == "/pending":
+            pending = self.store.by_status("pending")
+            if not pending:
+                self.api.send(chat_id, "Новых отзывов нет")
+            for review in reversed(pending):
+                sent = self.api.send(chat_id, review_card(review), moderation_keyboard(review["id"]))
+                self.store.add_card(review["id"], chat_id, sent["message_id"])
+        elif cmd == "/list":
+            approved = self.store.by_status("approved")
+            if not approved:
+                self.api.send(chat_id, "На сайте пока нет отзывов")
+            else:
+                lines = [f"№{r['id']} {r['name']}, {'★' * r['rating']}: {short(r['text'])}" for r in approved]
+                self.api.send(chat_id, "Сейчас на сайте:\n\n" + "\n".join(lines) + "\n\nУбрать: /hide и номер")
+        elif cmd in ("/hide", "/show"):
+            self.toggle(chat_id, cmd, arg)
+        else:
+            return False
+        return True
+
+    def toggle(self, chat_id, cmd, arg):
+        if not arg.strip().lstrip("№").isdigit():
+            self.api.send(chat_id, f"Напишите номер отзыва, например {cmd} 12")
+            return
+        review = self.store.get(int(arg.strip().lstrip("№")))
+        want_from, want_to = ("approved", "hidden") if cmd == "/hide" else ("hidden", "approved")
+        if not review or review["status"] != want_from:
+            what = "на сайте" if cmd == "/hide" else "среди скрытых"
+            self.api.send(chat_id, f"Отзыва с таким номером {what} нет")
+            return
+        self.store.set_status(review["id"], want_to)
+        self.publish()
+        done = "убран с сайта" if cmd == "/hide" else "снова на сайте"
+        self.api.send(chat_id, f"Отзыв №{review['id']} {done}")
 
     def notify_admins(self, review):
         for admin_id in self.admin_ids:
