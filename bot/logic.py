@@ -244,7 +244,7 @@ class ReviewBot:
         if cb["from"]["id"] not in self.admin_ids:
             self.api.answer(cb["id"], "Это может сделать только мастер")
             return
-        action, review_id = data.split(":")
+        action, review_id = data.split(":")[:2]
         review = self.store.get(int(review_id))
         if not review or review["status"] != "pending":
             self.api.answer(cb["id"], "По этому отзыву уже решено")
