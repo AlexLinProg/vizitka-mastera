@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timedelta, timezone
 
 from publish import build_payload
@@ -6,6 +7,8 @@ from tg import button
 NAME_MAX = 40
 TEXT_MIN = 10
 TEXT_MAX = 1000
+log = logging.getLogger("bot")
+
 PER_DAY = 3  # сколько отзывов один человек может отправить за сутки
 
 ADMIN_HELP = """Вы мастер в этом боте. Что можно:
@@ -52,9 +55,44 @@ class ReviewBot:
         self.publishers = list(publishers)
 
     def publish(self):
+        """Выгружает одобренные отзывы на сайт. Если не вышло - говорит мастеру и пробует позже."""
         payload = build_payload(self.store)
+        ok = True
         for pub in self.publishers:
-            pub.publish(payload)
+            try:
+                pub.publish(payload)
+            except Exception as e:
+                ok = False
+                log.warning("не получилось выгрузить отзывы: %s", e)
+                if self.store.get_meta("publish_failed") != "1":
+                    self.tell_admins(f"Не получилось обновить отзывы на сайте: {e}\n\n"
+                                     "Отзывы в боте сохранены, попробую ещё раз через несколько минут.")
+        if ok and self.store.get_meta("publish_failed") == "1":
+            self.tell_admins("Отзывы на сайте снова обновляются, всё в порядке.")
+        self.store.set_meta("publish_failed", "0" if ok else "1")
+        return ok
+
+    def publish_failed(self):
+        return self.store.get_meta("publish_failed") == "1"
+
+    def safe_edit(self, chat_id, message_id, text):
+        # сообщение могли удалить, а без правки можно обойтись
+        try:
+            self.api.edit(chat_id, message_id, text)
+        except Exception as e:
+            log.warning("не получилось поправить сообщение: %s", e)
+
+    def tell_admins(self, text):
+        for admin_id in self.admin_ids:
+            self.safe_send(admin_id, text)
+
+    def safe_send(self, chat_id, text, keyboard=None):
+        """Отправка, которая не роняет бота: человек мог его заблокировать."""
+        try:
+            return self.api.send(chat_id, text, keyboard)
+        except Exception as e:
+            log.warning("не отправилось в %s: %s", chat_id, e)
+            return None
 
     def handle(self, update):
         msg = update.get("message")
@@ -170,23 +208,29 @@ class ReviewBot:
 
     def notify_admins(self, review):
         for admin_id in self.admin_ids:
-            sent = self.api.send(admin_id, review_card(review), moderation_keyboard(review["id"]))
-            self.store.add_card(review["id"], admin_id, sent["message_id"])
+            sent = self.safe_send(admin_id, review_card(review), moderation_keyboard(review["id"]))
+            if sent:
+                self.store.add_card(review["id"], admin_id, sent["message_id"])
 
     def on_callback(self, cb):
         data = cb.get("data") or ""
         user_id = cb["from"]["id"]
         chat_id = cb.get("message", {}).get("chat", {}).get("id", user_id)
 
-        if data.startswith("rate:"):
-            _, review_id, rating = data.split(":")
+        parts = data.split(":")
+        if len(parts) < 2 or not all(x.isdigit() for x in parts[1:]):
+            self.api.answer(cb["id"])
+            return
+
+        if data.startswith("rate:") and len(parts) == 3 and 1 <= int(parts[2]) <= 5:
+            _, review_id, rating = parts
             draft = self.store.draft_for(user_id)
             if not draft or draft["id"] != int(review_id) or draft["step"] != "rating":
                 self.api.answer(cb["id"], "Эта анкета уже неактуальна, нажмите /start")
                 return
             self.store.update(draft["id"], rating=int(rating), step="text")
             self.api.answer(cb["id"])
-            self.api.edit(chat_id, cb["message"]["message_id"], "Ваша оценка: " + "★" * int(rating))
+            self.safe_edit(chat_id, cb["message"]["message_id"], "Ваша оценка: " + "★" * int(rating))
             self.api.send(chat_id, "Теперь пара слов о работе: что делали, как всё прошло.")
             return
 
@@ -216,8 +260,10 @@ class ReviewBot:
 
         # карточка могла уйти нескольким мастерам, правим у всех
         for card in self.store.cards(review["id"]):
-            self.api.edit(card["chat_id"], card["message_id"], review_card(review) + "\n\n" + mark)
+            self.safe_edit(card["chat_id"], card["message_id"], review_card(review) + "\n\n" + mark)
 
         if action == "ok":
-            self.publish()
-            self.api.send(review["user_id"], "Ваш отзыв опубликован на сайте. Спасибо!")
+            if self.publish():
+                self.safe_send(review["user_id"], "Ваш отзыв опубликован на сайте. Спасибо!")
+            else:
+                self.safe_send(review["user_id"], "Мастер одобрил ваш отзыв, скоро он появится на сайте. Спасибо!")
